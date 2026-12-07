@@ -1,0 +1,21 @@
+{{ define "main" }}
+<div class="container">
+  <article class="doc">
+
+    <header>
+      <h1>{{ .Title }}</h1>
+    </header>
+
+    {{ if .TableOfContents }}
+    <nav class="toc">
+      <h2>Contents</h2>
+      {{ .TableOfContents }}
+    </nav>
+    {{ end }}
+
+    <div class="doc-content">
+      {{ .Content }}
+    </div>
+  </article>
+</div>
+{{ end }}

@@ -1,6 +1,6 @@
 +++
 title = 'Download'
-weight = 2
+aliases = ['/doc/download/']
 +++
 
 ## Installation
@@ -16,8 +16,10 @@ tar xzf rogg-<version>-x86_64-linux.tar.gz
 
 Each release ships two binaries:
 
-- `bgpggd` - the BGP daemon
-- `ggsh` - the gg shell, used to manage `bgpggd`
+- `rogg-bgpd` - the BGP daemon
+- `ggsh` - the gg shell, used to manage `rogg-bgpd`
+
+The daemon used to be called `bgpggd`. For one release, a `bgpggd` binary still ships: it prints a notice and runs `rogg-bgpd`.
 
 ### From Source
 
@@ -34,8 +36,14 @@ Binaries land in `target/release/`.
 ### Docker
 
 ```bash
-docker pull roggnetwork/bgpgg
+docker pull roggnetwork/rogg
 ```
+
+The image used to be `roggnetwork/bgpgg`.
+
+### Rust Library
+
+See [Rust Library](https://docs.roggnetwork.com/library/).
 
 ## Quick Start
 
@@ -56,7 +64,7 @@ service bgp {
 Start the daemon (defaults to `/etc/rogg/rogg.conf`):
 
 ```bash
-./bgpggd --config rogg.conf
+./rogg-bgpd --config rogg.conf
 ```
 
 Use `ggsh` to query and manage the running daemon:
@@ -74,27 +82,35 @@ ggsh> show bgp summary
 ggsh> exit
 ```
 
+See the [docs](https://docs.roggnetwork.com/) for configuration, policy and the full ggsh reference.
+
 ## Docker
 
-Run with defaults:
+The image runs `rogg-bgpd` with `/etc/rogg/rogg.conf`. Run with defaults:
 
 ```bash
-docker run -d --name bgpggd -p 179:179 roggnetwork/bgpgg
+docker run -d --name rogg -p 179:179 roggnetwork/rogg
 ```
 
 Use a config file:
 
 ```bash
-docker run -d --name bgpggd -p 179:179 \
+docker run -d --name rogg -p 179:179 \
   -v $(pwd)/rogg.conf:/etc/rogg/rogg.conf \
-  roggnetwork/bgpgg
+  roggnetwork/rogg
 ```
 
 Use `ggsh` against the container:
 
 ```bash
-docker exec bgpggd ggsh show bgp summary
-docker exec bgpggd ggsh show bgp routes
+docker exec rogg ggsh show bgp summary
+docker exec rogg ggsh show bgp routes
 ```
 
-For a multi-speaker example, see [`bgpgg/docker/docker-compose.yml`](https://github.com/roggnetwork/rogg/blob/master/bgpgg/docker/docker-compose.yml).
+For two peered routers, use the [compose file](https://github.com/roggnetwork/rogg/blob/master/docker/docker-compose.yml):
+
+```bash
+curl -LO https://raw.githubusercontent.com/roggnetwork/rogg/master/docker/docker-compose.yml
+docker compose up -d
+docker exec rogg1 ggsh show bgp summary
+```
